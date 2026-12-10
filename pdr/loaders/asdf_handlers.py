@@ -196,7 +196,12 @@ def handle_asdf_object(node: Any) -> np.ndarray | pd.DataFrame:
             # multidimensional columns, etc.
             from pdr.pd_utils import structured_array_to_df
 
-            return structured_array_to_df(np.asarray(node.as_array()))
+            array = node.as_array()
+            frame = structured_array_to_df(np.asarray(array))
+            if np.ma.isMaskedArray(array):
+                mask = structured_array_to_df(np.ma.getmaskarray(array))
+                frame = frame.mask(mask)
+            return frame
     if isinstance(node, NDArrayType):
         # unlike np.asarray(), indexing preserves masks
         node = node[...]
