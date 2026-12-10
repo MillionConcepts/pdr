@@ -1010,6 +1010,7 @@ class Data:
 
         By default, assigns filenames like:
         {filename stem}_{object name}.{file extension}
+        Slashes in object names are replaced with underscores in filenames.
 
         So, for instance, a browse version of a TABLE object referenced from
         "jn23a1.lbl" would be written to  "jn23a1_TABLE.csv".
@@ -1097,7 +1098,7 @@ class Data:
         if outpath is None:
             outpath = Path(".")
         for obj in filter(lambda i: i in dir(self), self.index):
-            outfile = str(Path(outpath, f"{prefix}_{obj}"))
+            outfile = str(Path(outpath, f"{prefix}_{obj.replace('/', '_')}"))
             # no need to have all this mpl stuff in the namespace normally
             from pdr.browsify import browsify
 

@@ -72,6 +72,31 @@ def test_nested_objects_lazy_and_scaling(tmp_path):
     assert np.all(data['stack/1'] == np.arange(4))
 
 
+@needs_asdf_tables
+@pytest.mark.parametrize('scaled', [True, False, 'both'])
+def test_dump_browse_nested_objects(tmp_path, scaled):
+    pytest.importorskip('PIL')
+    image = np.arange(20, dtype=np.uint8).reshape(4, 5)
+    table = astropy.table.Table({'a': [1, 2]})
+    tree = {'roman': {'science': {'image': image, 'table': table}}}
+    data = pdr.read(write_asdf(tmp_path / 'temp.asdf', tree))
+    data.load('all')
+
+    data.dump_browse(outpath=tmp_path, scaled=scaled)
+
+    names = ['temp_roman_science_image.jpg']
+    if scaled == 'both':
+        names = [
+            'temp_roman_science_image_scaled.jpg',
+            'temp_roman_science_image_unscaled.jpg',
+        ]
+    assert all((tmp_path / name).is_file() for name in names)
+    csv = pd.read_csv(tmp_path / 'temp_roman_science_table.csv')
+    assert csv['a'].tolist() == [1, 2]
+    assert data.keys() == ['roman/science/image', 'roman/science/table']
+    assert np.array_equal(data['roman/science/image'], image)
+
+
 @needs_asdf
 def test_metadata(tmp_path):
     tree = {
