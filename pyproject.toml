@@ -37,7 +37,7 @@ dependencies = [
 [project.optional-dependencies]
 pillow        = ["pillow"]
 fits          = ["astropy"]
-asdf          = ["asdf", "asdf-astropy", "astropy"]
+asdf          = ["asdf", "asdf-astropy", "astropy", "lz4"]
 notebooks     = ["jupyter"]
 pvl           = ["pvl"]
 tests         = ["pytest"]

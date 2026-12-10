@@ -19,5 +19,6 @@ dependencies:
   - pillow
   - asdf
   - asdf-astropy
+  - lz4
   - pytest
   - Levenshtein
