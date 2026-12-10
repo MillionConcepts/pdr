@@ -39,6 +39,8 @@ and the added functionality they support are listed below:
   - `pvl`: allows `Data.load("LABEL", as_pvl=True)`, which will load PDS3 
      labels as `pvl` objects rather than plain text
   - `astropy`: adds support for FITS files
+  - `asdf` and `asdf-astropy`: add support for ASDF files (arrays and
+    tables are exposed as data objects; everything else as metadata)
   - `jupyter`: allows usage of the Example Jupyter Notebook (and other jupyter 
      notebooks you create)
   - `pillow`: adds support for reading a variety of 'desktop' image formats 
@@ -50,6 +52,7 @@ For pip users, no optional dependencies will be packaged with pdr. The extras
 tags are:
   - `pvl`: installs `pvl`
   - `fits`: installs `astropy`
+  - `asdf`: installs `asdf`, `asdf-astropy`, and `astropy`
   - `notebooks`: installs `jupyter`
   - `pillow`: installs `pillow`
   - `fuzzy`: installs `Levenshtein`

@@ -245,6 +245,7 @@ def associate_label_file(
 def check_primary_fmt(data_filename: str):
     """"""
     from pdr.loaders.utility import (
+        ASDF_EXTENSIONS,
         DESKTOP_IMAGE_EXTENSIONS,
         FITS_EXTENSIONS,
         looks_like_this_kind_of_file,
@@ -255,6 +256,8 @@ def check_primary_fmt(data_filename: str):
     for ext in FITS_EXTENSIONS:
         if lower.endswith(ext):
             return "FITS"
+    if lower.endswith(ASDF_EXTENSIONS):
+        return "ASDF"
     if looks_like_this_kind_of_file(lower, DESKTOP_IMAGE_EXTENSIONS):
         try:
             from PIL import Image, UnidentifiedImageError

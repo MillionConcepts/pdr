@@ -81,7 +81,7 @@ class Metadata(MultiDict):
     def __init__(
         self,
         mapping_params: tuple[Mapping, Collection[str]],
-        standard: Literal["PDS3", "PDS4", "FITS"] = "PDS3",
+        standard: Literal["PDS3", "PDS4", "FITS", "ASDF"] = "PDS3",
         **kwargs
     ):
         """"""
@@ -261,6 +261,11 @@ class Data:
         # dict of [str, int] for HDU name / position in primary FITS files,
         # for reindexing duplicates and efficiency
         self._hdumap = None
+        # open handle to the AsdfFile, and mapping from object names to
+        # (not-yet-loaded) nodes of its tree, for primary ASDF files. the
+        # handle must stay open because the nodes lazy-load array blocks.
+        self._asdf = None
+        self._asdf_objects = None
         # data structure recording interleaved PDS3 objects not defined at top
         # level, intended for things like axplanes and line prefix tables
         self._interleaved_objects = {}
@@ -282,6 +287,10 @@ class Data:
 
                 # TODO: bad. need to not leave this open, although inefficient
                 self._hdulist = fits.open(self.filename)
+            elif self.standard == "ASDF":
+                from pdr.loaders.asdf_handlers import open_asdf
+
+                self._asdf = open_asdf(self.filename)
         elif (
             str(self.labelname).endswith(".xml") 
             or str(self.labelname).endswith(".lblx")
@@ -542,6 +551,9 @@ class Data:
         if self.standard == "FITS":
             self._add_loaded_objects(self._load_primary_fits(name))
             return
+        if self.standard == "ASDF":
+            self._add_loaded_objects(self._load_primary_asdf(name))
+            return
         if self.standard in DESKTOP_IMAGE_STANDARDS:
             from pdr.loaders.handlers import handle_compressed_image
 
@@ -635,15 +647,36 @@ class Data:
             self._scaleflags[object_name] = True
         return obj
 
+    def _load_primary_asdf(
+        self, object_name: str
+    ) -> dict[str, Union[np.ndarray, pd.DataFrame]]:
+        """Handle loading a data object from a "primary" ASDF file."""
+        from pdr.loaders.asdf_handlers import handle_asdf_object
+
+        return {
+            object_name: handle_asdf_object(self._asdf_objects[object_name])
+        }
+
     def _init_primary_format(self):
         """
         Initialization handler for "primary" format modes (cases in which
         `Data` offers an interface to a file or files in a standard format).
-        Currently only supports FITS and 'desktop' image formats.
+        Currently only supports FITS, ASDF, and 'desktop' image formats.
         """
         if self.standard == "FITS":
             for k in self.metadata.keys():
                 self.index.append(k)
+            return
+        elif self.standard == "ASDF":
+            from pdr.loaders.asdf_handlers import avoid_reserved_names
+
+            # 'identifiers' and 'pointers' are not set for primary formats,
+            # but other code may look for them.
+            self._asdf_objects = avoid_reserved_names(
+                self._asdf_objects,
+                set(dir(self)) | {"identifiers", "pointers"}
+            )
+            self.index += list(self._asdf_objects.keys())
             return
         elif self.standard in DESKTOP_IMAGE_STANDARDS:
             return self._add_compressed_image_objects()
@@ -756,6 +789,11 @@ class Data:
                 self.filename, hdulist=self._hdulist
             )
             return Metadata((mapping, params), standard="FITS")
+        if self.standard == "ASDF":
+            from pdr.loaders.asdf_handlers import unpack_asdf_tree
+
+            mapping, params, self._asdf_objects = unpack_asdf_tree(self._asdf)
+            return Metadata((mapping, params), standard="ASDF")
         if self.standard == "PDS4":
             return Metadata(
                 reformat_pds4_tools_label(self.label), standard="PDS4"

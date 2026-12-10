@@ -4,6 +4,7 @@
 
 #### Features
 - Decompression module for MSSS DAT files
+- Primary-mode support for ASDF files (optional `asdf` extra)
 
 #### Dataset Support
 - misc additional products from:

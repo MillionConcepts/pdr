@@ -17,5 +17,7 @@ dependencies:
   - astropy
   - jupyter
   - pillow
+  - asdf
+  - asdf-astropy
   - pytest
   - Levenshtein
