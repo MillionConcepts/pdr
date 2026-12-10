@@ -72,6 +72,33 @@ def test_nested_objects_lazy_and_scaling(tmp_path):
     assert np.all(data['stack/1'] == np.arange(4))
 
 
+
+@needs_asdf
+@pytest.mark.parametrize('compression', ['zlib', 'bzp2', 'lz4'])
+def test_compressed_array_roundtrip(tmp_path, compression):
+    if compression == 'lz4':
+        pytest.importorskip('lz4')
+    arr = RNG.poisson(100, (50, 60)).astype(np.int32)
+    path = tmp_path / 'temp.asdf'
+    with asdf.AsdfFile({'sci': arr}) as af:
+        af.write_to(path, all_array_compression=compression)
+    data = pdr.read(path)
+    assert np.array_equal(data.sci, arr)
+    assert data.sci.dtype == arr.dtype
+
+
+@needs_asdf
+def test_masked_array_get_scaled_and_show(tmp_path):
+    mask = [[False, True, False], [False, False, True]]
+    arr = np.ma.masked_array(np.arange(6.0).reshape(2, 3), mask=mask)
+    data = pdr.read(write_asdf(tmp_path / 'temp.asdf', {'m': arr}))
+    scaled = data.get_scaled('m')
+    assert scaled is data['m']
+    assert isinstance(scaled, np.ma.MaskedArray)
+    assert scaled.mask.tolist() == mask
+    pytest.importorskip('PIL')
+    data.show('m')
+
 @needs_asdf_tables
 @pytest.mark.parametrize('scaled', [True, False, 'both'])
 def test_dump_browse_nested_objects(tmp_path, scaled):

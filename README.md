@@ -41,6 +41,7 @@ and the added functionality they support are listed below:
   - `astropy`: adds support for FITS files
   - `asdf` and `asdf-astropy`: add support for ASDF files (arrays and
     tables are exposed as data objects; everything else as metadata)
+  - `lz4`: adds support for lz4-compressed arrays in ASDF files
   - `jupyter`: allows usage of the Example Jupyter Notebook (and other jupyter 
      notebooks you create)
   - `pillow`: adds support for reading a variety of 'desktop' image formats 
@@ -52,7 +53,7 @@ For pip users, no optional dependencies will be packaged with pdr. The extras
 tags are:
   - `pvl`: installs `pvl`
   - `fits`: installs `astropy`
-  - `asdf`: installs `asdf`, `asdf-astropy`, and `astropy`
+  - `asdf`: installs `asdf`, `asdf-astropy`, `astropy`, and `lz4`
   - `notebooks`: installs `jupyter`
   - `pillow`: installs `pillow`
   - `fuzzy`: installs `Levenshtein`

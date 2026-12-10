@@ -51,14 +51,17 @@ def find_special_constants(
 
 
 def mask_specials(obj, specials):
-    """"""
+    """
+    mask special constants in obj. if obj is already a masked array,
+    preserve its existing mask.
+    """
+    existing = np.ma.getmaskarray(obj)
     obj = np.ma.masked_array(obj)
+    mask = existing | np.isin(obj.data, specials)
     if np.nan in specials:
         # masks infs and nans as well
-        obj.mask = np.ma.mask_or(np.isin(obj.data, specials),
-                                 ~np.isfinite(obj.data))
-    else:
-        obj.mask = np.isin(obj.data, specials)
+        mask |= ~np.isfinite(obj.data)
+    obj.mask = mask
     return obj
 
 

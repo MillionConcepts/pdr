@@ -200,6 +200,14 @@ class Metadata(MultiDict):
     _metablock_interior: Callable[[str], Mapping]
 
 
+def _is_array(obj: Any) -> bool:
+    """
+    is obj an ndarray or a numpy masked array? checks class name to avoid
+    importing numpy just for a type check.
+    """
+    return obj.__class__.__name__ in ("ndarray", "MaskedArray")
+
+
 class DebugExceptionPreempted(Exception):
     """
     Stub Exception subclass for selectively ignoring Exceptions from load
@@ -643,7 +651,7 @@ class Data:
             self._hdulist,
             hdu_id_is_index=True
         )
-        if obj.__class__.__name__ == "ndarray":
+        if _is_array(obj):
             self._scaleflags[object_name] = True
         return obj
 
@@ -842,12 +850,12 @@ class Data:
         unwrap = loader.func.__self__ if self.debug is True else loader
         if (
             (unwrap.__class__.__name__ == "ReadFits")
-            and (obj[pointer].__class__.__name__ == "ndarray")
+            and _is_array(obj[pointer])
         ):
             self._scaleflags[pointer] = True
         if (
             (unwrap.__class__.__name__ == 'ReadCompressedImage')
-            and (obj[pointer].__class__.__name__ == "ndarray")
+            and _is_array(obj[pointer])
         ):
             from pdr.loaders.handlers import _check_prescaled_desktop
 
@@ -877,7 +885,7 @@ class Data:
         """
         obj = self[object_name]
         # avoid numpy import just for type check
-        if obj.__class__.__name__ != "ndarray":
+        if not _is_array(obj):
             raise TypeError("get_scaled is only applicable to arrays.")
         if self._scaleflags.get(object_name) is True:
             return obj
@@ -983,7 +991,7 @@ class Data:
                 f"please specify the name of an image object. "
                 f"keys include {self.index}"
             )
-        if not self[object_name].__class__.__name__ == "ndarray":
+        if not _is_array(self[object_name]):
             raise TypeError("Data.show only works on array data.")
         if scaled is True:
             obj = self.get_scaled(object_name)
@@ -1105,7 +1113,7 @@ class Data:
             dump_it = partial(browsify, purge=purge, **browse_kwargs)
             fdt = browse_kwargs.get("float_dtype")
             if (
-                self[obj].__class__.__name__ == "ndarray"
+                _is_array(self[obj])
                 and len(self[obj].shape) != 1
             ):
                 if scaled == "both":
