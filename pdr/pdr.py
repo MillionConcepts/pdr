@@ -674,7 +674,7 @@ class Data:
             # but other code may look for them.
             self._asdf_objects = avoid_reserved_names(
                 self._asdf_objects,
-                set(dir(self)) | {"identifiers", "pointers"}
+                set(dir(self)) | {"identifiers", "pointers", "all"}
             )
             self.index += list(self._asdf_objects.keys())
             return
